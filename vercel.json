@@ -1,0 +1,473 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/faceti-tot-ce-trebuie-facut-pe-linie-de-ssm-si-psi",
+      "destination": "/blog/obligatii-ssm-firma-angajati",
+      "permanent": true
+    },
+    {
+      "source": "/faceti-tot-ce-trebuie-facut-pe-linie-de-ssm-si-psi/",
+      "destination": "/blog/obligatii-ssm-firma-angajati",
+      "permanent": true
+    },
+    {
+      "source": "/10-factori-care-contribuie-la-degradarea-sanatatii-si-securitatii-la-locul-de-munca",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/10-factori-care-contribuie-la-degradarea-sanatatii-si-securitatii-la-locul-de-munca/",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/lucrezi-intr-un-mediu-periculos",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/lucrezi-intr-un-mediu-periculos/",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/faq/",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/controlul-itm-ce-este-si-ce-implica-el",
+      "destination": "/blog/riscuri-documentatie-ssm-neactualizata",
+      "permanent": true
+    },
+    {
+      "source": "/controlul-itm-ce-este-si-ce-implica-el/",
+      "destination": "/blog/riscuri-documentatie-ssm-neactualizata",
+      "permanent": true
+    },
+    {
+      "source": "/obligativitatea-intocmirii-planului-de-interventie-in-caz-de-incendiu",
+      "destination": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta",
+      "permanent": true
+    },
+    {
+      "source": "/obligativitatea-intocmirii-planului-de-interventie-in-caz-de-incendiu/",
+      "destination": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta",
+      "permanent": true
+    },
+    {
+      "source": "/prezentare",
+      "destination": "/despre",
+      "permanent": true
+    },
+    {
+      "source": "/prezentare/",
+      "destination": "/despre",
+      "permanent": true
+    },
+    {
+      "source": "/e-learning",
+      "destination": "/online",
+      "permanent": true
+    },
+    {
+      "source": "/e-learning/",
+      "destination": "/online",
+      "permanent": true
+    },
+    {
+      "source": "/confidentialitate",
+      "destination": "/politica-de-confidentialitate",
+      "permanent": true
+    },
+    {
+      "source": "/confidentialitate/",
+      "destination": "/politica-de-confidentialitate",
+      "permanent": true
+    },
+    {
+      "source": "/cookies",
+      "destination": "/politica-cookie",
+      "permanent": true
+    },
+    {
+      "source": "/cookies/",
+      "destination": "/politica-cookie",
+      "permanent": true
+    },
+    {
+      "source": "/preturi",
+      "destination": "/servicii/preturi-ssm-psi/",
+      "permanent": true
+    },
+    {
+      "source": "/preturi/",
+      "destination": "/servicii/preturi-ssm-psi/",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/politica-gdpr.html",
+      "destination": "/politica-gdpr",
+      "permanent": true
+    },
+    {
+      "source": "/politica-gdpr/",
+      "destination": "/politica-gdpr",
+      "permanent": true
+    },
+    {
+      "source": "/servicii.html",
+      "destination": "/servicii/",
+      "permanent": true
+    },
+    {
+      "source": "/servicii",
+      "destination": "/servicii/",
+      "permanent": true
+    },
+    {
+      "source": "/despre.html",
+      "destination": "/despre",
+      "permanent": true
+    },
+    {
+      "source": "/despre/",
+      "destination": "/despre",
+      "permanent": true
+    },
+    {
+      "source": "/politica-cookie.html",
+      "destination": "/politica-cookie",
+      "permanent": true
+    },
+    {
+      "source": "/politica-cookie/",
+      "destination": "/politica-cookie",
+      "permanent": true
+    },
+    {
+      "source": "/informare-prelucrare-date.html",
+      "destination": "/informare-prelucrare-date",
+      "permanent": true
+    },
+    {
+      "source": "/informare-prelucrare-date/",
+      "destination": "/informare-prelucrare-date",
+      "permanent": true
+    },
+    {
+      "source": "/thankyou.html",
+      "destination": "/thankyou",
+      "permanent": true
+    },
+    {
+      "source": "/thankyou/",
+      "destination": "/thankyou",
+      "permanent": true
+    },
+    {
+      "source": "/online.html",
+      "destination": "/online",
+      "permanent": true
+    },
+    {
+      "source": "/online/",
+      "destination": "/online",
+      "permanent": true
+    },
+    {
+      "source": "/politica-de-confidentialitate.html",
+      "destination": "/politica-de-confidentialitate",
+      "permanent": true
+    },
+    {
+      "source": "/politica-de-confidentialitate/",
+      "destination": "/politica-de-confidentialitate",
+      "permanent": true
+    },
+    {
+      "source": "/termeni-si-conditii.html",
+      "destination": "/termeni-si-conditii",
+      "permanent": true
+    },
+    {
+      "source": "/termeni-si-conditii/",
+      "destination": "/termeni-si-conditii",
+      "permanent": true
+    },
+    {
+      "source": "/login.html",
+      "destination": "/login",
+      "permanent": true
+    },
+    {
+      "source": "/login/",
+      "destination": "/login",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/contact/",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ssm-angajati-straini.html",
+      "destination": "/blog/ssm-angajati-straini",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ssm-angajati-straini/",
+      "destination": "/blog/ssm-angajati-straini",
+      "permanent": true
+    },
+    {
+      "source": "/blog/riscuri-documentatie-ssm-neactualizata.html",
+      "destination": "/blog/riscuri-documentatie-ssm-neactualizata",
+      "permanent": true
+    },
+    {
+      "source": "/blog/riscuri-documentatie-ssm-neactualizata/",
+      "destination": "/blog/riscuri-documentatie-ssm-neactualizata",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta.html",
+      "destination": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta/",
+      "destination": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta",
+      "permanent": true
+    },
+    {
+      "source": "/blog/diferenta-ssm-psi.html",
+      "destination": "/blog/diferenta-ssm-psi",
+      "permanent": true
+    },
+    {
+      "source": "/blog/diferenta-ssm-psi/",
+      "destination": "/blog/diferenta-ssm-psi",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci.html",
+      "destination": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci/",
+      "destination": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci",
+      "permanent": true
+    },
+    {
+      "source": "/blog/cercetarea-accidentelor-de-munca.html",
+      "destination": "/blog/cercetarea-accidentelor-de-munca",
+      "permanent": true
+    },
+    {
+      "source": "/blog/cercetarea-accidentelor-de-munca/",
+      "destination": "/blog/cercetarea-accidentelor-de-munca",
+      "permanent": true
+    },
+    {
+      "source": "/blog/obligatii-ssm-firma-angajati.html",
+      "destination": "/blog/obligatii-ssm-firma-angajati",
+      "permanent": true
+    },
+    {
+      "source": "/blog/obligatii-ssm-firma-angajati/",
+      "destination": "/blog/obligatii-ssm-firma-angajati",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/preturi-ssm-psi.html",
+      "destination": "/servicii/preturi-ssm-psi/",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/preturi-ssm-psi",
+      "destination": "/servicii/preturi-ssm-psi/",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/psi-bucuresti.html",
+      "destination": "/servicii/psi-bucuresti",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/psi-bucuresti/",
+      "destination": "/servicii/psi-bucuresti",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/infiintari-firme-modificari-onrc.html",
+      "destination": "/servicii/infiintari-firme-modificari-onrc",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/infiintari-firme-modificari-onrc/",
+      "destination": "/servicii/infiintari-firme-modificari-onrc",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/ssm-bucuresti.html",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/ssm-bucuresti",
+      "destination": "/servicii/ssm-bucuresti/",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/case-de-marcat.html",
+      "destination": "/servicii/case-de-marcat",
+      "permanent": true
+    },
+    {
+      "source": "/servicii/case-de-marcat/",
+      "destination": "/servicii/case-de-marcat",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/politica-gdpr",
+      "destination": "/politica-gdpr.html"
+    },
+    {
+      "source": "/servicii/",
+      "destination": "/servicii.html"
+    },
+    {
+      "source": "/despre",
+      "destination": "/despre.html"
+    },
+    {
+      "source": "/politica-cookie",
+      "destination": "/politica-cookie.html"
+    },
+    {
+      "source": "/informare-prelucrare-date",
+      "destination": "/informare-prelucrare-date.html"
+    },
+    {
+      "source": "/thankyou",
+      "destination": "/thankyou.html"
+    },
+    {
+      "source": "/online",
+      "destination": "/online.html"
+    },
+    {
+      "source": "/politica-de-confidentialitate",
+      "destination": "/politica-de-confidentialitate.html"
+    },
+    {
+      "source": "/termeni-si-conditii",
+      "destination": "/termeni-si-conditii.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/blog/ssm-angajati-straini",
+      "destination": "/blog/ssm-angajati-straini.html"
+    },
+    {
+      "source": "/blog/riscuri-documentatie-ssm-neactualizata",
+      "destination": "/blog/riscuri-documentatie-ssm-neactualizata.html"
+    },
+    {
+      "source": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta",
+      "destination": "/blog/ce-este-planul-de-evacuare-in-caz-de-urgenta.html"
+    },
+    {
+      "source": "/blog/diferenta-ssm-psi",
+      "destination": "/blog/diferenta-ssm-psi.html"
+    },
+    {
+      "source": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci",
+      "destination": "/blog/ai-infiintat-o-firma-ce-trebuie-sa-faci.html"
+    },
+    {
+      "source": "/blog/cercetarea-accidentelor-de-munca",
+      "destination": "/blog/cercetarea-accidentelor-de-munca.html"
+    },
+    {
+      "source": "/blog/obligatii-ssm-firma-angajati",
+      "destination": "/blog/obligatii-ssm-firma-angajati.html"
+    },
+    {
+      "source": "/servicii/preturi-ssm-psi/",
+      "destination": "/servicii/preturi-ssm-psi.html"
+    },
+    {
+      "source": "/servicii/psi-bucuresti",
+      "destination": "/servicii/psi-bucuresti.html"
+    },
+    {
+      "source": "/servicii/infiintari-firme-modificari-onrc",
+      "destination": "/servicii/infiintari-firme-modificari-onrc.html"
+    },
+    {
+      "source": "/servicii/ssm-bucuresti/",
+      "destination": "/servicii/ssm-bucuresti.html"
+    },
+    {
+      "source": "/servicii/case-de-marcat",
+      "destination": "/servicii/case-de-marcat.html"
+    }
+  ],
+  "outputDirectory": "public"
+}

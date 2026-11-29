@@ -1,0 +1,160 @@
+2:I[231,["231","static/chunks/231-27c539b192bca6b0.js","308","static/chunks/app/blog/%5Bslug%5D/page-1ad90ec206dd1c19.js"],""]
+3:I[9275,[],""]
+5:I[1343,[],""]
+8:I[6476,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
+9:I[3850,["231","static/chunks/231-27c539b192bca6b0.js","404","static/chunks/app/blog/page-66fd25bc2feda074.js"],"TrackedWhatsAppLink"]
+a:I[3850,["231","static/chunks/231-27c539b192bca6b0.js","404","static/chunks/app/blog/page-66fd25bc2feda074.js"],"TrackedPhoneLink"]
+b:I[4169,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
+c:I[9840,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
+4:["slug","obligatii-ssm-firma-angajati","d"]
+6:T5ae,
+  window.dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : [];
+  window.gtag = typeof window.gtag === 'function' ? window.gtag : function gtag(){window.dataLayer.push(arguments);};
+  document.documentElement.setAttribute('data-cookie-banner-state', 'visible');
+  document.documentElement.setAttribute('data-analytics-consent', 'denied');
+  function safeGtag(){
+    if (typeof window.gtag !== 'function') return;
+    try {
+      window.gtag.apply(null, arguments);
+    } catch (error) {}
+  }
+  safeGtag('consent', 'default', {
+      ad_storage: 'denied',
+      analytics_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+  });
+  try {
+    var savedConsent = localStorage.getItem('cookie-consent');
+    if (savedConsent === 'accepted' || savedConsent === 'declined') {
+      document.documentElement.setAttribute('data-cookie-banner-state', 'hidden');
+      document.documentElement.setAttribute(
+        'data-analytics-consent',
+        savedConsent === 'accepted' ? 'granted' : 'denied'
+      );
+      safeGtag('consent', 'update', {
+        ad_storage: savedConsent === 'accepted' ? 'granted' : 'denied',
+        analytics_storage: savedConsent === 'accepted' ? 'granted' : 'denied',
+        ad_user_data: savedConsent === 'accepted' ? 'granted' : 'denied',
+        ad_personalization: savedConsent === 'accepted' ? 'granted' : 'denied'
+      });
+    }
+  } catch (error) {}
+7:T10ae,
+(function () {
+  var EVENT = 'nebo:forwarding-number';
+  var CONSENT_KEY = 'cookie-consent';
+  var SEEN_KEY = 'nebo-gfn-first-seen';
+  var MAX_AGE_MS = 25 * 60 * 1000;
+  var SEND_TO = 'AW-631641660/_of3CLSAl8EdELysmK0C';
+  var DISPLAY_NUMBER = '0738 641 599';
+  var timer = null;
+  var requested = false;
+  function clean(value) {
+    return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+  }
+  function digits(value) {
+    return value.replace(/\D/g, '');
+  }
+  function isPlausible(value) {
+    var count = digits(value).length;
+    return /^[+0-9][0-9 ().\-]*$/.test(value) && count >= 9 && count <= 15;
+  }
+  function telFrom(value) {
+    var plus = value.charAt(0) === '+' ? '+' : '';
+    return 'tel:' + plus + digits(value);
+  }
+  function read(key) {
+    try { return window.localStorage.getItem(key); } catch (error) { return null; }
+  }
+  function write(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (error) {}
+  }
+  function remove(key) {
+    try { window.localStorage.removeItem(key); } catch (error) {}
+  }
+  function hasAdConsent() {
+    return read(CONSENT_KEY) === 'accepted';
+  }
+  function notify() {
+    try { window.dispatchEvent(new Event(EVENT)); } catch (error) {}
+  }
+  function reset() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (window.__neboForwardingNumber) { window.__neboForwardingNumber = null; notify(); }
+  }
+  function expireGwcc() {
+    var host = window.location.hostname;
+    var domains = ['', '; domain=' + host, '; domain=.' + host.replace(/^www\./, '')];
+    for (var i = 0; i < domains.length; i++) {
+      try { document.cookie = 'gwcc=; Max-Age=0; path=/' + domains[i]; } catch (error) {}
+    }
+  }
+  function checkExpiry() {
+    var current = window.__neboForwardingNumber;
+    if (current && (Date.now() - current.receivedAt >= MAX_AGE_MS || !hasAdConsent())) reset();
+    return !!window.__neboForwardingNumber;
+  }
+  function applyForwardingNumber(formattedNumber, mobileNumber) {
+    if (!hasAdConsent()) return false;
+    var display = clean(formattedNumber);
+    var dial = clean(mobileNumber) || display;
+    if (!isPlausible(display) || !isPlausible(dial)) return false;
+    var key = digits(dial);
+    var now = Date.now();
+    var seen = null;
+    try { seen = JSON.parse(read(SEEN_KEY) || 'null'); } catch (error) { seen = null; }
+    if (!seen || seen.n !== key || typeof seen.t !== 'number' || seen.t > now) {
+      seen = { n: key, t: now };
+      write(SEEN_KEY, JSON.stringify(seen));
+    }
+    if (now - seen.t >= MAX_AGE_MS) { reset(); return false; }
+    window.__neboForwardingNumber = { display: display, telHref: telFrom(dial), receivedAt: seen.t };
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(checkExpiry, seen.t + MAX_AGE_MS - now + 50);
+    notify();
+    return true;
+  }
+  function requestForwardingNumber() {
+    if (requested || !hasAdConsent() || typeof window.gtag !== 'function') return false;
+    requested = true;
+    window.gtag('config', SEND_TO, {
+      'phone_conversion_number': DISPLAY_NUMBER,
+      'phone_conversion_callback': function (formatted_number, mobile_number) {
+        applyForwardingNumber(formatted_number, mobile_number);
+      },
+      'phone_conversion_options': { 'cache': false }
+    });
+    return true;
+  }
+  window.neboPhone = {
+    applyForwardingNumber: applyForwardingNumber,
+    requestForwardingNumber: requestForwardingNumber,
+    reset: reset,
+    checkExpiry: checkExpiry,
+    consentChanged: function (value) {
+      try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'nebo_consent_update', nebo_consent: value === 'accepted' ? 'accepted' : 'declined' });
+      } catch (error) {}
+      if (value === 'accepted') {
+        requestForwardingNumber();
+      } else {
+        reset();
+        remove(SEEN_KEY);
+        expireGwcc();
+      }
+    }
+  };
+  window.addEventListener('storage', function (event) {
+    if (event.key === CONSENT_KEY && event.newValue !== 'accepted') reset();
+    if (event.key === SEEN_KEY && event.newValue === null) reset();
+  });
+  document.addEventListener('visibilitychange', checkExpiry);
+  window.addEventListener('focus', checkExpiry);
+  window.addEventListener('pageshow', checkExpiry);
+})();
+0:["jNxiMvgJr6kSjJlQQ0vMx",[[["",{"children":["blog",{"children":[["slug","obligatii-ssm-firma-angajati","d"],{"children":["__PAGE__?{\"slug\":\"obligatii-ssm-firma-angajati\"}",{}]}]}]},"$undefined","$undefined",true],["",{"children":["blog",{"children":[["slug","obligatii-ssm-firma-angajati","d"],{"children":["__PAGE__",{},[["$L1",[["$","section",null,{"className":"bg-brand-navy py-12","children":["$","div",null,{"className":"max-w-3xl mx-auto px-4 sm:px-6 lg:px-8","children":[["$","$L2",null,{"href":"/blog","className":"mb-4 inline-flex min-h-11 items-center text-sm text-brand-blue hover:underline","children":"← Înapoi la Blog"}],["$","div",null,{"className":"flex items-center gap-3 mb-4","children":[["$","span",null,{"className":"text-xs font-medium bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full","children":"SSM"}],["$","span",null,{"className":"text-xs text-gray-400","children":"15 aprilie 2025"}]]}],"$undefined",["$","h1",null,{"className":"text-3xl md:text-4xl font-bold text-white","children":"Ce obligații SSM are o firmă cu angajați?"}]]}]}],["$","section",null,{"className":"bg-white py-12","children":["$","div",null,{"className":"max-w-3xl mx-auto px-4 sm:px-6 lg:px-8","children":["$undefined",["$","div",null,{"className":"prose prose-gray max-w-none","children":[["$","p","0",{"className":"text-gray-700 leading-relaxed","dangerouslySetInnerHTML":{"__html":"Conform Legii nr. 319/2006 privind securitatea și sănătatea în muncă, orice angajator are obligația de a lua toate măsurile necesare pentru protejarea securității și sănătății angajaților."}}],["$","div","1",{"className":"h-3"}],["$","h3","2",{"className":"text-lg font-bold text-brand-navy mt-6 mb-2","children":"Principalele obligații SSM ale unui angajator:"}],["$","div","3",{"className":"h-3"}],["$","p","4",{"className":"text-gray-700 leading-relaxed ml-4","children":["• ","Evaluarea riscurilor profesionale – Identificarea pericolelor și evaluarea riscurilor la locul de muncă este primul pas obligatoriu."]}],["$","div","5",{"className":"h-3"}],["$","p","6",{"className":"text-gray-700 leading-relaxed ml-4","children":["• ","Elaborarea documentației SSM – Planul de prevenire și protecție, instrucțiunile proprii de securitate, fișele de post cu riscuri specifice."]}],["$","div","7",{"className":"h-3"}],["$","p","8",{"className":"text-gray-700 leading-relaxed ml-4","children":["• ","Instruirea angajaților – Instruire introductiv-generală la angajare, instruire la locul de muncă și instruire periodică."]}],["$","div","9",{"className":"h-3"}],["$","p","10",{"className":"text-gray-700 leading-relaxed ml-4","children":["• ","Dotarea cu echipamente de protecție – Angajatorul este obligat să asigure echipamentul individual de protecție (EIP) acolo unde este necesar."]}],["$","div","11",{"className":"h-3"}],["$","p","12",{"className":"text-gray-700 leading-relaxed ml-4","children":["• ","Supravegherea sănătății – Examinări medicale de medicina muncii la angajare, periodice și la reluarea activității."]}],["$","div","13",{"className":"h-3"}],["$","h3","14",{"className":"text-lg font-bold text-brand-navy mt-6 mb-2","children":"Sancțiuni pentru neconformare:"}],["$","div","15",{"className":"h-3"}],["$","p","16",{"className":"ml-4 leading-relaxed text-gray-700","children":["• ","Amenzi contravenționale de la 4.000 lei la 8.000 lei per abatere"]}],["$","p","17",{"className":"ml-4 leading-relaxed text-gray-700","children":["• ","Suspendarea activității în cazuri grave"]}],["$","p","18",{"className":"ml-4 leading-relaxed text-gray-700","children":["• ","Răspundere penală dacă are loc un accident de muncă din cauza nerespectării normelor SSM"]}],["$","div","19",{"className":"h-3"}],["$","h3","20",{"className":"text-lg font-bold text-brand-navy mt-6 mb-2","children":"Concluzie:"}],["$","div","21",{"className":"h-3"}],["$","p","22",{"className":"text-gray-700 leading-relaxed","dangerouslySetInnerHTML":{"__html":"Nu lăsa SSM-ul pe ultimul loc. Costul unui abonament SSM este mult mai mic decât o amendă sau consecințele unui accident de muncă."}}],["$","div","23",{"className":"h-3"}],["$","p","24",{"className":"text-gray-700 leading-relaxed","dangerouslySetInnerHTML":{"__html":"Poți vedea ce includ <a href=\"/servicii/ssm-bucuresti/\" class=\"text-brand-mid font-medium hover:underline\">serviciile SSM pentru firme din București și Ilfov</a> și <a href=\"/servicii/preturi-ssm-psi/\" class=\"text-brand-mid font-medium hover:underline\">cum se stabilesc tarifele SSM și PSI</a>."}}]]}],"$undefined",["$","div",null,{"className":"mt-12 bg-gray-50 rounded-xl p-8 border border-gray-100 text-center","children":[["$","h3",null,{"className":"text-xl font-bold text-brand-navy mb-2","children":"Vrei să fii în regulă cu SSM-ul?"}],["$","p",null,{"className":"text-gray-600 text-sm mb-5","children":"Trimite o solicitare și primești o ofertă personalizată."}],["$","a",null,{"href":"/contact","className":"btn-primary","children":"Cere ofertă prin formular"}]]}],["$","nav",null,{"aria-labelledby":"related-posts-heading","className":"mt-12 border-t border-gray-200 pt-8","children":[["$","h2",null,{"id":"related-posts-heading","className":"text-xl font-bold text-brand-navy","children":"Articole relacionate"}],["$","ul",null,{"className":"mt-4 space-y-3","children":[["$","li","riscuri-documentatie-ssm-neactualizata",{"children":["$","$L2",null,{"href":"/blog/riscuri-documentatie-ssm-neactualizata","className":"inline-flex min-h-11 items-center font-semibold text-brand-link underline underline-offset-4","children":"Ce riști dacă nu ai documentația SSM la zi?"}]}],["$","li","diferenta-ssm-psi",{"children":["$","$L2",null,{"href":"/blog/diferenta-ssm-psi","className":"inline-flex min-h-11 items-center font-semibold text-brand-link underline underline-offset-4","children":"Diferența dintre SSM și PSI"}]}],["$","li","ssm-angajati-straini",{"children":["$","$L2",null,{"href":"/blog/ssm-angajati-straini","className":"inline-flex min-h-11 items-center font-semibold text-brand-link underline underline-offset-4","children":"SSM pentru angajații străini: instruire, riscuri și obligațiile angajatorului"}]}]]}]]}]]}]}]]],null],null]},["$","$L3",null,{"parallelRouterKey":"children","segmentPath":["children","blog","children","$4","children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","notFoundStyles":"$undefined","styles":null}],null]},["$","$L3",null,{"parallelRouterKey":"children","segmentPath":["children","blog","children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","notFoundStyles":"$undefined","styles":null}],null]},[["$","html",null,{"lang":"ro","className":"__className_65423c","style":{"background":"white"},"children":[["$","head",null,{"children":[["$","style",null,{"id":"critical-page-background","children":"\n          html,\n          body {\n            margin: 0;\n            background: white;\n            color-scheme: light;\n          }\n        "}],["$","script",null,{"id":"google-consent-mode-default","dangerouslySetInnerHTML":{"__html":"$6"}}],["$","script",null,{"id":"nebo-forwarding-number-bridge","dangerouslySetInnerHTML":{"__html":"$7"}}],["$","script",null,{"id":"google-tag-config","dangerouslySetInnerHTML":{"__html":"\n  window.__neboGtagOnsite = true;\n  window.dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : [];\n  (function () {\n    var loader = document.createElement('script');\n    loader.id = 'google-tag';\n    loader.async = true;\n    loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-KMQNCCCB3N';\n    loader.addEventListener('error', function () {\n      window.__neboGtagOnsite = false;\n      window.__neboGoogleTagFailed = true;\n      window.dataLayer.push({ event: 'nebo_google_tag_failed' });\n    });\n    var first = document.getElementsByTagName('script')[0];\n    (first && first.parentNode ? first.parentNode : document.head).insertBefore(loader, first || null);\n  })();\n  if (typeof window.gtag !== 'function') { window.gtag = function gtag(){ window.dataLayer.push(arguments); }; }\n  window.gtag('js', new Date());\n  window.gtag('config', 'G-KMQNCCCB3N');\n  if (window.neboPhone) { window.neboPhone.requestForwardingNumber(); }\n"}}],["$","script",null,{"id":"google-tag-manager","dangerouslySetInnerHTML":{"__html":"\n  window.dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : [];\n  window.dataLayer.push({\n    'gtm.start': new Date().getTime(),\n    event: 'gtm.js'\n  });\n  (function(w,d,s,l,i){\n    var f=d.getElementsByTagName(s)[0],\n    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';\n    j.async=true;\n    j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;\n    f.parentNode.insertBefore(j,f);\n  })(window,document,'script','dataLayer','GTM-M72MN8BB');\n"}}]]}],["$","body",null,{"style":{"background":"white"},"children":[["$","noscript",null,{"children":["$","iframe",null,{"src":"https://www.googletagmanager.com/ns.html?id=GTM-M72MN8BB","height":"0","width":"0","style":{"display":"none","visibility":"hidden"}}]}],["$","$L8",null,{}],["$","main",null,{"className":"pt-14","children":["$","$L3",null,{"parallelRouterKey":"children","segmentPath":["children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":["$","div",null,{"className":"min-h-[70vh] flex items-center justify-center bg-gray-50 px-4","children":["$","div",null,{"className":"text-center","children":[["$","div",null,{"className":"mb-4 text-7xl font-bold text-brand-mid","children":"404"}],["$","h1",null,{"className":"mb-3 text-2xl font-bold text-brand-navy","children":"Pagina nu a fost găsită"}],["$","p",null,{"className":"text-gray-500 mb-8","children":"Pagina pe care o cauți nu există sau a fost mutată."}],["$","$L2",null,{"href":"/","className":"btn-primary","children":"Înapoi la pagina principală"}]]}]}],"notFoundStyles":[],"styles":null}]}],["$","footer",null,{"className":"bg-[#0A1628] text-gray-300","children":["$","div",null,{"className":"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14","children":[["$","div",null,{"className":"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10","children":[["$","div",null,{"className":"lg:col-span-1","children":[["$","img",null,{"src":"/logo.svg","alt":"NEBO SAFETY","width":1080,"height":1080,"className":"h-10 w-auto mb-4"}],["$","p",null,{"className":"text-sm text-gray-400 leading-relaxed","children":"Partenerul tău pentru servicii SSM/ PSI. Rapid, profesionist și fără birocrație inutilă."}],["$","$L9",null,{"href":"https://wa.me/40738641599","ctaLocation":"footer","target":"_blank","rel":"noopener noreferrer","className":"inline-flex items-center gap-2 mt-5 bg-[#25D366] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-[#1ebe5d] transition-colors","children":[["$","img",null,{"src":"/whatsapp.svg","alt":"","aria-hidden":"true","width":24,"height":24,"loading":"lazy","className":"w-4 h-4"}],"Scrie-ne pe WhatsApp"]}]]}],["$","div",null,{"children":[["$","h3",null,{"className":"text-white font-semibold text-sm uppercase tracking-wider mb-4","children":"Servicii"}],["$","ul",null,{"className":"space-y-2 text-sm","children":[["$","li","/servicii/ssm-bucuresti/",{"children":["$","a",null,{"href":"/servicii/ssm-bucuresti/","className":"hover:text-white hover:underline transition-colors","children":"Servicii SSM"}]}],["$","li","/servicii/psi-bucuresti",{"children":["$","$L2",null,{"href":"/servicii/psi-bucuresti","className":"hover:text-white hover:underline transition-colors","children":"Servicii PSI București"}]}],["$","li","/servicii/preturi-ssm-psi/",{"children":["$","a",null,{"href":"/servicii/preturi-ssm-psi/","className":"hover:text-white hover:underline transition-colors","children":"Prețuri SSM și PSI"}]}],["$","li","/servicii#medicina",{"children":["$","$L2",null,{"href":"/servicii#medicina","className":"hover:text-white hover:underline transition-colors","children":"Medicina Muncii"}]}],["$","li","/servicii#stingatoare",{"children":["$","$L2",null,{"href":"/servicii#stingatoare","className":"hover:text-white hover:underline transition-colors","children":"Verificare Stingătoare"}]}],["$","li","/servicii#instruire",{"children":["$","$L2",null,{"href":"/servicii#instruire","className":"hover:text-white hover:underline transition-colors","children":"Suport instruire SSM și PSI"}]}],["$","li","/servicii/infiintari-firme-modificari-onrc",{"children":["$","$L2",null,{"href":"/servicii/infiintari-firme-modificari-onrc","className":"hover:text-white hover:underline transition-colors","children":"Înființări firme și ONRC"}]}],["$","li","/servicii/case-de-marcat",{"children":["$","$L2",null,{"href":"/servicii/case-de-marcat","className":"hover:text-white hover:underline transition-colors","children":"Case de marcat"}]}]]}]]}],["$","div",null,{"children":[["$","h3",null,{"className":"text-white font-semibold text-sm uppercase tracking-wider mb-4","children":"Companie"}],["$","ul",null,{"className":"space-y-2 text-sm","children":[["$","li","/despre",{"children":["$","$L2",null,{"href":"/despre","className":"hover:text-white hover:underline transition-colors","children":"Despre noi"}]}],["$","li","/online",{"children":["$","$L2",null,{"href":"/online","className":"hover:text-white hover:underline transition-colors","children":"Platformă Online"}]}],["$","li","/blog",{"children":["$","$L2",null,{"href":"/blog","className":"hover:text-white hover:underline transition-colors","children":"Blog SSM"}]}],["$","li","/contact",{"children":["$","$L2",null,{"href":"/contact","className":"hover:text-white hover:underline transition-colors","children":"Contact"}]}]]}]]}],["$","div",null,{"children":[["$","h3",null,{"className":"text-white font-semibold text-sm uppercase tracking-wider mb-4","children":"Contact"}],["$","ul",null,{"className":"space-y-3 text-sm","children":[["$","li",null,{"className":"flex items-start gap-2","children":[["$","svg",null,{"className":"w-4 h-4 mt-0.5 text-[#00B6FF] shrink-0","fill":"none","stroke":"currentColor","viewBox":"0 0 24 24","children":[["$","path",null,{"strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":2,"d":"M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"}],["$","path",null,{"strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":2,"d":"M15 11a3 3 0 11-6 0 3 3 0 016 0z"}]]}],["$","span",null,{"children":"NEBO SAFETY S.R.L. · CUI RO42021319 · J2019017136408 · Str. Belizarie nr. 14, Bl. XI/2A, Sc. A, Et. 3, Ap. 14, Sector 1, București"}]]}],["$","li",null,{"className":"flex items-start gap-2","children":[["$","svg",null,{"className":"w-4 h-4 mt-0.5 text-[#00B6FF] shrink-0","fill":"none","stroke":"currentColor","viewBox":"0 0 24 24","children":["$","path",null,{"strokeLinecap":"round","strokeLinejoin":"round","strokeWidth":2,"d":"M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"}]}],["$","span",null,{"children":"office@nebo.ro"}]]}],["$","li",null,{"className":"flex items-start gap-2","children":[["$","svg",null,{"className":"w-4 h-4 mt-0.5 text-[#00B6FF] shrink-0","fill":"currentColor","viewBox":"0 0 24 24","children":["$","path",null,{"d":"M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"}]}],["$","$La",null,{"href":"tel:+40738641599","ctaLocation":"footer","className":"hover:text-white hover:underline transition-colors","children":["$","span",null,{"data-nebo-phone":"","children":"0738 641 599"}]}]]}]]}]]}]]}],["$","div",null,{"className":"mt-12 border-t border-gray-800 pt-6","children":["$","nav",null,{"aria-label":"Linkuri legale","className":"mb-5 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-gray-400 sm:justify-start","children":[["$","$L2","/termeni-si-conditii",{"href":"/termeni-si-conditii","className":"hover:text-white hover:underline transition-colors","children":"Termeni si Conditii"}],["$","$L2","/politica-de-confidentialitate",{"href":"/politica-de-confidentialitate","className":"hover:text-white hover:underline transition-colors","children":"Politica de Confidentialitate"}],["$","$L2","/politica-gdpr",{"href":"/politica-gdpr","className":"hover:text-white hover:underline transition-colors","children":"Politica GDPR"}],["$","$L2","/politica-cookie",{"href":"/politica-cookie","className":"hover:text-white hover:underline transition-colors","children":"Politica Cookie"}],["$","$L2","/informare-prelucrare-date",{"href":"/informare-prelucrare-date","className":"hover:text-white hover:underline transition-colors","children":"Informare Prelucrare Date"}]]}]}],["$","div",null,{"className":"flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-500","children":[["$","p",null,{"children":["© ",2026," NEBO SAFETY. Toate drepturile rezervate."]}],["$","p",null,{"children":"Servicii SSM și PSI · București și național"}]]}]]}]}],["$","$Lb",null,{}],["$","$Lc",null,{}],["$","script",null,{"type":"application/ld+json","id":"organization-jsonld","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"Organization\",\"@id\":\"https://nebo.ro/#organization\",\"name\":\"NEBO SAFETY\",\"legalName\":\"NEBO SAFETY S.R.L.\",\"url\":\"https://nebo.ro/\",\"logo\":\"https://nebo.ro/logo-512.png\",\"image\":\"https://nebo.ro/og-default.jpg\",\"telephone\":\"+40738641599\",\"email\":\"office@nebo.ro\",\"vatID\":\"RO42021319\",\"taxID\":\"42021319\",\"identifier\":{\"@type\":\"PropertyValue\",\"propertyID\":\"Nr. Reg. Com.\",\"value\":\"J2019017136408\"},\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Str. Belizarie nr. 14, Bl. XI/2A, Sc. A, Et. 3, Ap. 14\",\"addressLocality\":\"București\",\"addressRegion\":\"Sector 1\",\"addressCountry\":\"RO\"},\"areaServed\":[{\"@type\":\"City\",\"name\":\"București\"},{\"@type\":\"AdministrativeArea\",\"name\":\"Județul Ilfov\"}],\"knowsAbout\":[\"securitate și sănătate în muncă\",\"apărare împotriva incendiilor\",\"situații de urgență\"]},{\"@type\":\"WebSite\",\"@id\":\"https://nebo.ro/#website\",\"url\":\"https://nebo.ro/\",\"name\":\"NEBO SAFETY\",\"inLanguage\":\"ro-RO\",\"publisher\":{\"@id\":\"https://nebo.ro/#organization\"}}]}"}}]]}]]}],null],null],[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/884d5700beacca7f.css","precedence":"next","crossOrigin":"$undefined"}]],[null,"$Ld"]]]]]
+d:[["$","meta","0",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","1",{"charSet":"utf-8"}],["$","title","2",{"children":"Ce obligații SSM are o firmă cu angajați? | NEBO SAFETY"}],["$","meta","3",{"name":"description","content":"Ce obligații SSM are o firmă cu angajați: evaluarea riscurilor, instruire, documentație și sancțiuni. Ghid scurt pentru angajatori."}],["$","meta","4",{"name":"author","content":"NEBO SAFETY"}],["$","meta","5",{"name":"keywords","content":"servicii SSM,servicii PSI,SSM București,PSI București,protecția muncii,consultanță SSM,externalizare SSM,documentație SSM,servicii SSM și PSI pentru firme,medicina muncii"}],["$","link","6",{"rel":"canonical","href":"https://nebo.ro/blog/obligatii-ssm-firma-angajati"}],["$","meta","7",{"property":"og:title","content":"Ce obligații SSM are o firmă cu angajați?"}],["$","meta","8",{"property":"og:description","content":"Ce obligații SSM are o firmă cu angajați: evaluarea riscurilor, instruire, documentație și sancțiuni. Ghid scurt pentru angajatori."}],["$","meta","9",{"property":"og:url","content":"https://nebo.ro/blog/obligatii-ssm-firma-angajati"}],["$","meta","10",{"property":"og:image","content":"https://nebo.ro/og-default.jpg"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"NEBO SAFETY – servicii SSM și PSI pentru firme din București și Ilfov"}],["$","meta","14",{"property":"og:type","content":"article"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"Ce obligații SSM are o firmă cu angajați?"}],["$","meta","17",{"name":"twitter:description","content":"Ce obligații SSM are o firmă cu angajați: evaluarea riscurilor, instruire, documentație și sancțiuni. Ghid scurt pentru angajatori."}],["$","meta","18",{"name":"twitter:image","content":"https://nebo.ro/og-default.jpg"}],["$","meta","19",{"name":"twitter:image:width","content":"1200"}],["$","meta","20",{"name":"twitter:image:height","content":"630"}],["$","meta","21",{"name":"twitter:image:alt","content":"NEBO SAFETY – servicii SSM și PSI pentru firme din București și Ilfov"}],["$","link","22",{"rel":"shortcut icon","href":"/favicon.ico"}],["$","link","23",{"rel":"icon","href":"/favicon.ico"}],["$","link","24",{"rel":"icon","href":"/favicon-32x32.png","sizes":"32x32","type":"image/png"}],["$","link","25",{"rel":"icon","href":"/favicon-16x16.png","sizes":"16x16","type":"image/png"}],["$","link","26",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"}]]
+1:null
