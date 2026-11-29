@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 const reply = (success, message, status = 200) =>
   Response.json(message ? { success, message } : { success }, { status });
 
@@ -34,8 +36,8 @@ export async function POST(request) {
   if (!['true', 'on', '1'].includes(String(form.get('gdprConsent') ?? '').toLowerCase())) {
     return reply(false, 'Consimțământ GDPR lipsă.', 422);
   }
-  if (!process.env.RESEND_API_KEY) {
-    console.error('RESEND_API_KEY is missing');
+  if (!process.env.SMTP_PASSWORD) {
+    console.error('SMTP_PASSWORD is missing');
     return reply(false, 'Trimitere email indisponibilă momentan.', 500);
   }
 
@@ -49,23 +51,28 @@ export async function POST(request) {
     `Servicii solicitate: ${fields.requested_services || '-'}`,
     '', 'Mesaj:', fields.message, '', `Data solicitării: ${new Date().toISOString()}`,
   ];
+  const smtpHost = process.env.SMTP_HOST || 'mail.nebo.ro';
+  const port = Number(process.env.SMTP_PORT || 465);
+  const user = process.env.SMTP_USER || 'office@nebo.ro';
+  if (![465, 587].includes(port)) {
+    console.error('Unsupported SMTP_PORT');
+    return reply(false, 'Configurare email invalidă.', 500);
+  }
   try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: process.env.CONTACT_FROM || 'NEBO SAFETY <website@nebo.ro>', to: ['office@nebo.ro'],
-        reply_to: fields.email, subject: 'Solicitare nouă de pe nebo.ro',
-        text: lines.join('\n'),
-      }),
+    const transport = nodemailer.createTransport({
+      host: smtpHost, port, secure: port === 465, requireTLS: port === 587,
+      auth: { user, pass: process.env.SMTP_PASSWORD },
+      tls: { servername: smtpHost },
+      connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
     });
-    if (!response.ok) {
-      console.error('Email provider rejected request:', response.status);
-      return reply(false, 'Trimitere email eșuată. Te rugăm să ne contactezi telefonic.', 502);
-    }
+    await transport.sendMail({
+      from: process.env.SMTP_FROM || `NEBO SAFETY <${user}>`,
+      to: 'office@nebo.ro', replyTo: fields.email,
+      subject: 'Solicitare nouă de pe nebo.ro', text: lines.join('\n'),
+    });
     return reply(true);
   } catch (error) {
-    console.error('Email provider unavailable:', error);
+    console.error('SMTP send failed:', error);
     return reply(false, 'Trimitere email eșuată. Te rugăm să ne contactezi telefonic.', 502);
   }
 }
