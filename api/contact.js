@@ -36,8 +36,8 @@ export async function POST(request) {
   if (!['true', 'on', '1'].includes(String(form.get('gdprConsent') ?? '').toLowerCase())) {
     return reply(false, 'Consimțământ GDPR lipsă.', 422);
   }
-  if (!process.env.SMTP_PASSWORD) {
-    console.error('SMTP_PASSWORD is missing');
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASSWORD) {
+    console.error('SMTP_HOST, SMTP_USER or SMTP_PASSWORD is missing');
     return reply(false, 'Trimitere email indisponibilă momentan.', 500);
   }
 
@@ -51,9 +51,9 @@ export async function POST(request) {
     `Servicii solicitate: ${fields.requested_services || '-'}`,
     '', 'Mesaj:', fields.message, '', `Data solicitării: ${new Date().toISOString()}`,
   ];
-  const smtpHost = process.env.SMTP_HOST || 'mail.nebo.ro';
+  const smtpHost = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 465);
-  const user = process.env.SMTP_USER || 'office@nebo.ro';
+  const user = process.env.SMTP_USER;
   if (![465, 587].includes(port)) {
     console.error('Unsupported SMTP_PORT');
     return reply(false, 'Configurare email invalidă.', 500);
@@ -67,7 +67,7 @@ export async function POST(request) {
     });
     await transport.sendMail({
       from: process.env.SMTP_FROM || `NEBO SAFETY <${user}>`,
-      to: 'office@nebo.ro', replyTo: fields.email,
+      to: process.env.CONTACT_TO || 'office@nebo.ro', replyTo: fields.email,
       subject: 'Solicitare nouă de pe nebo.ro', text: lines.join('\n'),
     });
     return reply(true);

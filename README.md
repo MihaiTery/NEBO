@@ -10,9 +10,10 @@ Proiect Vercel: `thebrandforge/nebo` · adresă temporară: https://nebo-alpha.v
 - Root Directory: rădăcina repository-ului
 - Build Command: gol (fără build)
 - Output Directory: `public`
-- Variabilă secretă: `SMTP_PASSWORD`, parola căsuței `office@nebo.ro` sau o parolă de aplicație, în Production și Preview.
-- Implicit: `SMTP_HOST=mail.nebo.ro`, `SMTP_PORT=465`, `SMTP_USER=office@nebo.ro`. Aceste variabile pot fi suprascrise dacă furnizorul indică alte valori.
-- Opțional: `SMTP_FROM` pentru un expeditor acceptat de server.
+- Variabile de mediu obligatorii: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` (secret), în Production și Preview.
+- `SMTP_PORT` este implicit `465` (TLS); pentru STARTTLS se poate folosi `587`.
+- Opțional: `SMTP_FROM` pentru un expeditor acceptat de server și `CONTACT_TO` pentru alt destinatar; implicit destinația este `office@nebo.ro`.
+- Dacă se folosește Gmail existent: `SMTP_HOST=smtp.gmail.com`, `SMTP_USER=alexandrunegoitassm@gmail.com`, `SMTP_PASSWORD` = parolă de aplicație Google; expeditorul va fi adresa Gmail.
 - După adăugarea variabilelor în Vercel, redeploy și test de trimitere reală înainte de schimbarea DNS.
 
 Nu schimbați înregistrările MX ale domeniului când mutați site-ul.
