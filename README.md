@@ -9,6 +9,7 @@ Exportul static final se află în `public/`. Configurația Vercel este în `ver
 - Build Command: gol (fără build)
 - Output Directory: `public`
 - Variabilă de mediu: `RESEND_API_KEY` (Production și Preview)
+- Opțional: `CONTACT_FROM` pentru un expeditor verificat diferit de `NEBO SAFETY <website@nebo.ro>`
 - Verificați domeniul `nebo.ro` pentru expeditorul `website@nebo.ro` în Resend înainte de testul formularului.
 
 Nu schimbați înregistrările MX ale domeniului când mutați site-ul.
