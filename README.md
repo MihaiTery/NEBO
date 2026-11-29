@@ -2,6 +2,8 @@
 
 Exportul static final se află în `public/`. Configurația Vercel este în `vercel.json`, iar formularul folosește `api/contact.js`.
 
+Proiect Vercel: `thebrandforge/nebo` · adresă temporară: https://nebo-alpha.vercel.app
+
 ## Configurare Vercel
 
 - Framework Preset: Other
