@@ -1,11 +1,11 @@
 2:I[231,["231","static/chunks/231-27c539b192bca6b0.js","175","static/chunks/app/politica-cookie/page-ad0e41a8038c313c.js"],""]
 3:I[9275,[],""]
 4:I[1343,[],""]
-7:I[6476,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
+7:I[6476,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6cf0ef588c579ca0.js"],"default"]
 8:I[3850,["231","static/chunks/231-27c539b192bca6b0.js","931","static/chunks/app/page-4eb1d2e0354ccb5e.js"],"TrackedWhatsAppLink"]
 9:I[3850,["231","static/chunks/231-27c539b192bca6b0.js","931","static/chunks/app/page-4eb1d2e0354ccb5e.js"],"TrackedPhoneLink"]
-a:I[4169,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
-b:I[9840,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6a50a60d9ac7a6a9.js"],"default"]
+a:I[4169,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6cf0ef588c579ca0.js"],"default"]
+b:I[9840,["231","static/chunks/231-27c539b192bca6b0.js","185","static/chunks/app/layout-6cf0ef588c579ca0.js"],"default"]
 5:T5ae,
   window.dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : [];
   window.gtag = typeof window.gtag === 'function' ? window.gtag : function gtag(){window.dataLayer.push(arguments);};

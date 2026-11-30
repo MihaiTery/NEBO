@@ -9,7 +9,28 @@ const clean = (value, max) => String(value ?? '')
   .trim()
   .slice(0, max);
 
-export async function POST(request) {
+
+const ATTR_IDS = ['gclid', 'gbraid', 'wbraid'];
+const ATTR_UTMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content'];
+const ATTR_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+export function parseAttribution(form, now = Date.now()) {
+  if (form.get('attribution_consent') !== 'accepted') return null;
+  const at = Number(form.get('attribution_captured_at'));
+  if (!Number.isSafeInteger(at) || at <= 0 || at > now + 300000 || now - at >= ATTR_MAX_AGE) return null;
+  const values = {};
+  for (const key of ATTR_IDS.concat(ATTR_UTMS)) {
+    const raw = form.get(key);
+    if (typeof raw !== 'string' || !raw || raw.length > (ATTR_IDS.includes(key) ? 256 : 200)) continue;
+    if (ATTR_IDS.includes(key)) {
+      if (!/^[A-Za-z0-9._~-]+$/.test(raw) || /^(?:test|demo|fake)(?:[._~-]|$)/i.test(raw)) continue;
+    } else if (/[\x00-\x1f\x7f<>]/.test(raw)) continue;
+    values[key] = raw;
+  }
+  return Object.keys(values).length ? { captured_at: new Date(at).toISOString(), ...values } : null;
+}
+
+export async function handleContact(request, sendMail = (options, message) => nodemailer.createTransport(options).sendMail(message)) {
   const origin = request.headers.get('origin');
   const host = new URL(request.url).host;
   if (origin && origin !== `https://${host}`) {
@@ -41,6 +62,8 @@ export async function POST(request) {
     return reply(false, 'Trimitere email indisponibilă momentan.', 500);
   }
 
+  const attribution = parseAttribution(form);
+  const recipient = process.env.CONTACT_TO || 'office@nebo.ro';
   const lines = [
     'Solicitare nouă de pe nebo.ro', '',
     `Nume: ${fields.name}`, `Companie: ${fields.company || '-'}`,
@@ -51,6 +74,9 @@ export async function POST(request) {
     `Servicii solicitate: ${fields.requested_services || '-'}`,
     '', 'Mesaj:', fields.message, '', `Data solicitării: ${new Date().toISOString()}`,
   ];
+  if (attribution && ['office@nebo.ro', 'alexandrunegoitassm@gmail.com'].includes(recipient.toLowerCase())) {
+    lines.push('', '--- Atribuire tehnică (consimțământ acceptat) ---', ...Object.entries(attribution).map(([key, value]) => `${key}: ${value}`));
+  }
   const smtpHost = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
@@ -59,15 +85,15 @@ export async function POST(request) {
     return reply(false, 'Configurare email invalidă.', 500);
   }
   try {
-    const transport = nodemailer.createTransport({
+    const transportOptions = {
       host: smtpHost, port, secure: port === 465, requireTLS: port === 587,
       auth: { user, pass: process.env.SMTP_PASSWORD },
       tls: { servername: smtpHost },
       connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
-    });
-    await transport.sendMail({
+    };
+    await sendMail(transportOptions, {
       from: process.env.SMTP_FROM || `NEBO SAFETY <${user}>`,
-      to: process.env.CONTACT_TO || 'office@nebo.ro', replyTo: fields.email,
+      to: recipient, replyTo: fields.email,
       subject: 'Solicitare nouă de pe nebo.ro', text: lines.join('\n'),
     });
     return reply(true);
@@ -76,3 +102,5 @@ export async function POST(request) {
     return reply(false, 'Trimitere email eșuată. Te rugăm să ne contactezi telefonic.', 502);
   }
 }
+
+export function POST(request) { return handleContact(request); }
