@@ -53,7 +53,9 @@ test('exportul static referă scripturi existente și păstrează atribuirea for
   for (const page of pages) {
     const html = readFileSync(page, 'utf8');
     assert.equal((html.match(/<script src="\/attribution\.js"/g) || []).length, 1);
-    for (const match of html.matchAll(/<script[^>]+src="(\/_next\/static\/[^\"]+|\/attribution\.js)"/g)) {
+    assert.equal((html.match(/<script src="\/contact-resilience\.js"/g) || []).length, 1);
+    assert.ok(html.indexOf('<script src="/contact-resilience.js"') < html.indexOf('<body'), relative(publicRoot, page));
+    for (const match of html.matchAll(/<script[^>]+src="(\/_next\/static\/[^\"]+|\/attribution\.js|\/contact-resilience\.js)"/g)) {
       assert.ok(existsSync(join(publicRoot, decodeURIComponent(match[1]).slice(1))), `${relative(publicRoot, page)}: ${match[1]}`);
     }
   }
