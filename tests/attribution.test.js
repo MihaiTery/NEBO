@@ -7,6 +7,7 @@ import { handleContact, parseAttribution } from '../api/contact.js';
 const source = readFileSync(new URL('../public/attribution.js', import.meta.url), 'utf8');
 function browser(search = '', accepted = true, saved = new Map(), now = 1_800_000_000_000) {
   const listeners = {};
+  const clock = { now };
   const localStorage = {
     getItem: key => saved.get(key) ?? null,
     setItem: (key, value) => saved.set(key, value),
@@ -14,8 +15,8 @@ function browser(search = '', accepted = true, saved = new Map(), now = 1_800_00
   };
   if (accepted) saved.set('cookie-consent', 'accepted');
   const window = { location: { search }, localStorage, addEventListener: (key, fn) => { listeners[key] = fn; } };
-  vm.runInNewContext(source, { window, URLSearchParams, Date: class extends Date { static now() { return now; } } });
-  return { window, saved, listeners, now };
+  vm.runInNewContext(source, { window, URLSearchParams, Date: class extends Date { static now() { return clock.now; } } });
+  return { window, saved, listeners, now, advance: ms => { clock.now += ms; } };
 }
 function payload(browserState) { const data = new FormData(); browserState.window.neboAttribution.appendToFormData(data); return data; }
 const ID = 'EAIaIQobChMIabc123XYZ';
@@ -41,6 +42,34 @@ test('fără consimțământ nu stochează; acceptarea captează URL-ul curent',
   const b = browser(`?gclid=${ID}`, false); assert.equal(payload(b).get('gclid'), null);
   b.saved.set('cookie-consent', 'accepted'); b.window.neboAttribution.consentChanged('accepted');
   assert.equal(payload(b).get('gclid'), ID);
+});
+test('navigarea SPA înainte de acceptare păstrează ID-ul numai în memoria paginii', () => {
+  const b = browser(`?gclid=${ID}&utm_source=google`, false);
+  assert.equal(b.saved.get('nebo-lead-attribution-v1'), undefined);
+  b.window.location.search = '';
+  b.saved.set('cookie-consent', 'accepted'); b.window.neboAttribution.consentChanged('accepted');
+  assert.equal(payload(b).get('gclid'), ID);
+  assert.equal(payload(b).get('utm_source'), 'google');
+});
+test('refuzul elimină ID-ul temporar înainte de o acceptare ulterioară', () => {
+  const b = browser(`?gclid=${ID}`, false);
+  b.saved.set('cookie-consent', 'declined'); b.window.neboAttribution.consentChanged('declined');
+  b.window.location.search = '';
+  b.saved.set('cookie-consent', 'accepted'); b.window.neboAttribution.consentChanged('accepted');
+  assert.equal(payload(b).get('gclid'), null);
+});
+test('retragerea nu recapturează ID-ul rămas în URL în aceeași pagină', () => {
+  const b = browser(`?gclid=${ID}`);
+  b.saved.set('cookie-consent', 'declined'); b.window.neboAttribution.consentChanged('declined');
+  b.saved.set('cookie-consent', 'accepted'); b.window.neboAttribution.consentChanged('accepted');
+  assert.equal(payload(b).get('gclid'), null);
+});
+test('ID-ul păstrat numai în memorie expiră după 30 minute', () => {
+  const b = browser(`?gclid=${ID}`, false);
+  b.window.location.search = '';
+  b.advance(30 * 60 * 1000);
+  b.saved.set('cookie-consent', 'accepted'); b.window.neboAttribution.consentChanged('accepted');
+  assert.equal(payload(b).get('gclid'), null);
 });
 test('retragerea și schimbarea în alt tab șterg atribuirea', () => {
   const b = browser(`?gclid=${ID}`); b.saved.set('cookie-consent', 'declined');
@@ -77,6 +106,21 @@ test('formularul trimite payloadul validat în email intern, SMTP este simulat',
     assert.match(sent.text, new RegExp('gclid: '+ID));
     assert.match(sent.text, /utm_source: google/);
     assert.equal(sent.to, 'office@nebo.ro');
+  } finally { process.env = old; }
+});
+test('emailul intern include GBRAID, WBRAID și UTM valide prin SMTP simulat', async () => {
+  const old = { ...process.env };
+  Object.assign(process.env, { SMTP_HOST: 'mail.example.com', SMTP_USER: 'office@nebo.ro', SMTP_PASSWORD: 'mock', CONTACT_TO: 'office@nebo.ro' });
+  const f = new FormData();
+  for (const [k, v] of Object.entries({ name: 'Test', phone: '0700000000', email: 'lead@example.invalid', message: 'Test local', gdprConsent: 'true', attribution_consent: 'accepted', attribution_captured_at: String(Date.now()), gbraid: '0AAAAabc', wbraid: '0BBBBxyz', utm_campaign: 'nebo_test' })) f.set(k, v);
+  let sent;
+  try {
+    const request = new Request('https://nebo.ro/api/contact', { method: 'POST', body: f, headers: { origin: 'https://nebo.ro' } });
+    const response = await handleContact(request, async (_, message) => { sent = message; });
+    assert.equal(response.status, 200);
+    assert.match(sent.text, /gbraid: 0AAAAabc/);
+    assert.match(sent.text, /wbraid: 0BBBBxyz/);
+    assert.match(sent.text, /utm_campaign: nebo_test/);
   } finally { process.env = old; }
 });
 test('codul formularului emite generate_lead o singură dată după succes', () => {
