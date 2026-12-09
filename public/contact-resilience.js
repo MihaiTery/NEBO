@@ -14,6 +14,10 @@
   var panel = null;
   var phoneLink = null;
   var observer = null;
+  var phoneObserver = null;
+  var phonePoll = null;
+  var phonePollStarted = 0;
+  var originalPhoneAria = new WeakMap();
 
   function guardLayer() {
     var layer = Array.isArray(window.dataLayer) ? window.dataLayer : (window.dataLayer = []);
@@ -121,6 +125,47 @@
     phoneLink.textContent = current ? current.display : 'Sună: 0738 641 599';
   }
 
+  function syncPhoneLinks() {
+    var active = false;
+    try { active = !!(window.neboPhone && window.neboPhone.checkExpiry()); } catch (_) {}
+    var current = active && window.__neboForwardingNumber;
+    var href = current ? current.telHref : PHONE;
+    var display = current ? current.display : '0738 641 599';
+    var links = Array.from(document.querySelectorAll('a[href^="tel:"]')).filter(function (link) { return link !== phoneLink; });
+    if (current && !phoneObserver && document.body) {
+      phoneObserver = new MutationObserver(syncPhoneLinks);
+      phoneObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'data-phone-source'] });
+    }
+    // React sets this existing marker after hydration; leave SSR text intact until then.
+    if (current && !faulted && links.some(function (link) {
+      return link.getAttribute('data-phone-source') !== 'forwarding';
+    })) {
+      if (!phonePollStarted) phonePollStarted = Date.now();
+      if (!phonePoll && Date.now() - phonePollStarted < 10000) {
+        phonePoll = setTimeout(function () { phonePoll = null; syncPhoneLinks(); }, 50);
+      }
+      return;
+    }
+    phonePollStarted = 0;
+    if (phonePoll) { clearTimeout(phonePoll); phonePoll = null; }
+    links.forEach(function (link) {
+      if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+      var aria = link.getAttribute('aria-label');
+      if (aria && aria.indexOf('0738 641 599') !== -1 && !originalPhoneAria.has(link)) originalPhoneAria.set(link, aria);
+      if (originalPhoneAria.has(link)) {
+        var wantedAria = originalPhoneAria.get(link).replace('0738 641 599', display);
+        if (aria !== wantedAria) link.setAttribute('aria-label', wantedAria);
+      }
+      link.querySelectorAll('[data-nebo-phone]').forEach(function (label) {
+        if (label.textContent !== display) label.textContent = display;
+      });
+    });
+    if (!current && phoneObserver) {
+      phoneObserver.disconnect();
+      phoneObserver = null;
+    }
+  }
+
   function makePanel() {
     panel = document.createElement('section');
     panel.id = PANEL_ID;
@@ -164,6 +209,7 @@
     if (faulted) return;
     faulted = true;
     ensurePanel();
+    syncPhoneLinks();
     if (!observer && window.MutationObserver) {
       observer = new MutationObserver(ensurePanel);
       observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -197,4 +243,6 @@
   }, true);
   document.addEventListener('DOMContentLoaded', ensurePanel);
   window.addEventListener('nebo:forwarding-number', updatePhone);
+  document.addEventListener('DOMContentLoaded', syncPhoneLinks);
+  window.addEventListener('nebo:forwarding-number', function () { phonePollStarted = 0; syncPhoneLinks(); });
 })(window, document);

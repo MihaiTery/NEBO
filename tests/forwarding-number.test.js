@@ -110,3 +110,23 @@ test('puntea rămâne identică în exportul static', () => {
     assert.equal(source.match(/<script id="nebo-forwarding-number-bridge">([\s\S]*?)<\/script>/)?.[1], bridge, path);
   }
 });
+
+test('toate linkurile telefonice exportate au marcajul necesar sincronizării', () => {
+  function pages(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? pages(path) : entry.name.endsWith('.html') ? [path] : [];
+    });
+  }
+  for (const path of pages(root)) {
+    const source = readFileSync(path, 'utf8');
+    const links = [...source.matchAll(/<a\b(?=[^>]*href="tel:)[^>]*>[\s\S]*?<\/a>/g)].map(match => match[0]);
+    assert.ok(links.length > 0, path);
+    for (const link of links) {
+      assert.match(link, /data-phone-source="default"/, path);
+      if (link.slice(link.indexOf('>') + 1).includes('0738 641 599')) {
+        assert.match(link, /<span data-nebo-phone="">0738 641 599<\/span>/, path);
+      }
+    }
+  }
+});
